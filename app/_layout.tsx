@@ -1,37 +1,21 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import {
-  Icon,
-  Label,
-  NativeTabs,
-  VectorIcon,
-} from 'expo-router/unstable-native-tabs';
+import { Stack } from 'expo-router';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
-import { COLORS } from '@/utils/Colors';
-
-export default function RootLayout() {
+const Layout = () => {
   return (
-    <NativeTabs
-      tintColor={COLORS.textDark}
-      labelStyle={{ selected: { color: 'white' } }}
-    >
-      <NativeTabs.Trigger name="home">
-        <Label>Home</Label>
-        <Icon
-          src={<VectorIcon family={MaterialCommunityIcons} name="home" />}
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="saves">
-        <Label>Saves</Label>
-        <Icon
-          src={<VectorIcon family={MaterialCommunityIcons} name="heart" />}
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="settings">
-        <Label>Settings</Label>
-        <Icon src={<VectorIcon family={MaterialCommunityIcons} name="cog" />} />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+    </Stack>
   );
-}
+};
+
+const RootLayout = () => {
+  return (
+    <KeyboardProvider>
+      <Layout />
+    </KeyboardProvider>
+  );
+};
+
+export default RootLayout;
