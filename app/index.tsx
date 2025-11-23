@@ -8,6 +8,8 @@ import {
   View,
 } from 'react-native';
 
+import { useSSO } from '@clerk/clerk-expo';
+import { OAuthStrategy } from '@clerk/types';
 import { AntDesign } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -16,7 +18,27 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { COLORS } from '@/utils/Colors';
 
 const Page = () => {
-  function handleSocialLogin(provider: string) {}
+  const { startSSOFlow } = useSSO();
+
+  async function handleSocialLogin(provider: OAuthStrategy) {
+    try {
+      const { createdSessionId, setActive } = await startSSOFlow({
+        strategy: provider,
+        redirectUrl: 'pocketapp:///',
+      });
+
+      if (createdSessionId) {
+        setActive?.({
+          session: createdSessionId,
+          navigate: async ({ session }) => {
+            console.log('Navigate Inside');
+          },
+        });
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   function openLink() {
     WebBrowser.openBrowserAsync('https://youtube.com');
