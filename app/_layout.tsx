@@ -1,10 +1,24 @@
 import { ClerkProvider, useAuth } from '@clerk/clerk-expo';
 import { tokenCache } from '@clerk/clerk-expo/token-cache';
 import { Stack } from 'expo-router';
+import { Suspense } from 'react';
+import { ActivityIndicator } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+
+import { useDrizzleStudio } from 'expo-drizzle-studio-plugin';
+import { openDatabaseSync, SQLiteProvider } from 'expo-sqlite';
+
+import { drizzle } from 'drizzle-orm/expo-sqlite';
+import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
+
+import migrations from '@/drizzle/migrations';
+
+const DATABASE_NAME = 'pocket';
 
 const Layout = () => {
   const { isSignedIn } = useAuth();
+  const db = openDatabaseSync(DATABASE_NAME);
+  useDrizzleStudio(db);
 
   return (
     <Stack>
@@ -18,10 +32,26 @@ const Layout = () => {
 };
 
 const RootLayout = () => {
+  const expodb = openDatabaseSync(DATABASE_NAME);
+  const db = drizzle(expodb);
+
+  const { success, error } = useMigrations(db, migrations);
+
+  console.log('RootLayout error', error);
+  console.log('RootLayout success', success);
+
   return (
     <ClerkProvider tokenCache={tokenCache}>
       <KeyboardProvider>
-        <Layout />
+        <Suspense fallback={<ActivityIndicator />}>
+          <SQLiteProvider
+            useSuspense
+            databaseName={DATABASE_NAME}
+            options={{ enableChangeListener: true }}
+          >
+            <Layout />
+          </SQLiteProvider>
+        </Suspense>
       </KeyboardProvider>
     </ClerkProvider>
   );
