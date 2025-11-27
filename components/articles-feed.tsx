@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS } from '@/utils/Colors';
-import { desc } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import * as crypto from 'expo-crypto';
 import { useSQLiteContext } from 'expo-sqlite';
 
-import { RssArticle, rssArticles } from '@/db/schema';
+import { RssArticle, rssArticles, savedItems } from '@/db/schema';
+import { useUser } from '@clerk/clerk-expo';
+import { router } from 'expo-router';
 import ArticleCard from './article-card';
 
 interface Props {
@@ -25,6 +27,7 @@ const ArticlesFeed = ({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [articles, setArticles] = useState<RssArticle[]>([]);
 
+  const { user } = useUser();
   const db = useSQLiteContext();
   const drizzleDb = drizzle(db);
 
@@ -87,8 +90,44 @@ const ArticlesFeed = ({
     loadArticles();
   }, []);
 
-  const handleSaveArticle = (article: RssArticle) => {
-    console.log(article);
+  const handleSaveArticle = async (article: RssArticle) => {
+    try {
+      const [existing] = await drizzleDb
+        .select()
+        .from(savedItems)
+        .where(eq(savedItems.url, article.url));
+
+      if (existing) {
+        console.log('Aleady saved');
+        return;
+      }
+
+      const response = await fetch('/api/parse-url', {
+        method: 'POST',
+        body: JSON.stringify({ url: article.url }),
+      });
+
+      const result = await response.json();
+
+      const itemId = crypto.randomUUID();
+
+      await drizzleDb.insert(savedItems).values({
+        id: itemId,
+        url: article.url,
+        title: article.title,
+        excerpt: article.description,
+        image_url: article.image_url,
+        domain: new URL(article.url).hostname,
+        reading_time: article.estimated_read_time,
+        user_id: user?.id || '1',
+        parsing_status: 'parsed',
+        content: result.data.content,
+      });
+
+      router.push('/(modal)/success');
+    } catch (error) {
+      console.log('Parsing failed: ', error);
+    }
   };
 
   const handleRefresh = async () => {

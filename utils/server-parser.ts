@@ -88,12 +88,9 @@ export async function parseWebsiteContent(html: string, url: string) {
     );
 
     for (const selector of contentSelectors) {
-      console.log('🚀 ~ parseWebsiteContent ~ selector:', selector);
       const element = document.querySelector(selector);
-      console.log('🚀 ~ parseWebsiteContent ~ element:', element);
       if (element) {
         const textContent = element.textContent?.trim() || '';
-        console.log('🚀 ~ parseWebsiteContent ~ textContent:', textContent);
         if (textContent.length > 200) {
           // Only use if substantial content
           articleContent = element.innerHTML || '';

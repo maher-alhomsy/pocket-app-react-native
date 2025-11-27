@@ -27,6 +27,17 @@ const Layout = () => {
       </Stack.Protected>
 
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="(modal)/success"
+        options={{
+          headerShown: false,
+          presentation: 'formSheet',
+          sheetAllowedDetents: [0.5, 1],
+          sheetGrabberVisible: false,
+          headerShadowVisible: false,
+          contentStyle: { height: '100%' },
+        }}
+      />
     </Stack>
   );
 };
