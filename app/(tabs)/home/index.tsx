@@ -10,5 +10,5 @@ export default function Index() {
     return <LoadingShapes isLoading={isLoading} />;
   }
 
-  return <ArticlesFeed />;
+  return <ArticlesFeed feedSource="react-native" />;
 }
