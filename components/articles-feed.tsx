@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS } from '@/utils/Colors';
+import { desc } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/expo-sqlite';
+import * as crypto from 'expo-crypto';
+import { useSQLiteContext } from 'expo-sqlite';
+
+import { RssArticle, rssArticles } from '@/db/schema';
 import ArticleCard from './article-card';
 
 interface Props {
@@ -16,31 +22,79 @@ const ArticlesFeed = ({
   title = 'Expo Articles',
 }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [articles, setArticles] = useState<any[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [articles, setArticles] = useState<RssArticle[]>([]);
 
-  const fetchArticles = useCallback(async () => {
+  const db = useSQLiteContext();
+  const drizzleDb = drizzle(db);
+
+  const fetchArticles = async () => {
     try {
       setIsLoading(true);
       const res = await fetch(`/api/rss-feed?url=${feedSource}`);
       const result = await res.json();
 
-      console.log(result);
+      if (result.success) {
+        await drizzleDb.delete(rssArticles);
 
-      if (result.success) setArticles(result.data.items);
+        const articlesToInsert = result.data.items.map((item: any) => ({
+          id: crypto.randomUUID(),
+          title: item.title,
+          url: item.url,
+          description: item.description,
+          published_date: item.publishedDate,
+          author: item.author,
+          category: item.category,
+          image_url: item.image,
+          source: item.source,
+          estimated_read_time: item.estimatedReadTime,
+          feed_url: result.data.feedUrl,
+          is_saved: false,
+        }));
+
+        await drizzleDb.insert(rssArticles).values(articlesToInsert);
+
+        loadArticles();
+      }
     } catch (error) {
       console.log(error);
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
-  }, [feedSource]);
+  };
+
+  const loadArticles = async () => {
+    try {
+      const cachedArticles = await drizzleDb
+        .select()
+        .from(rssArticles)
+        .orderBy(desc(rssArticles.published_date))
+        .limit(maxItems);
+
+      if (cachedArticles.length > 0) {
+        setArticles(cachedArticles);
+        setIsLoading(false);
+      } else {
+        await fetchArticles();
+      }
+    } catch (error) {
+      console.log('Load articles error: ', error);
+    }
+  };
 
   useEffect(() => {
-    fetchArticles();
-  }, [fetchArticles]);
+    loadArticles();
+  }, []);
 
-  const handleSaveArticle = () => {};
-  const handleRefresh = async () => {};
+  const handleSaveArticle = (article: RssArticle) => {
+    console.log(article);
+  };
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    fetchArticles();
+  };
 
   if (isLoading || articles.length === 0) {
     return (
@@ -61,7 +115,7 @@ const ArticlesFeed = ({
     return null;
   };
 
-  const renderItem = ({ item, index }: { item: any; index: number }) => {
+  const renderItem = ({ item, index }: { item: RssArticle; index: number }) => {
     if (index === 0) {
       return (
         <>

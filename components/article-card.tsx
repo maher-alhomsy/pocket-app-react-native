@@ -8,11 +8,12 @@ import {
   View,
 } from 'react-native';
 
+import { RssArticle } from '@/db/schema';
 import { COLORS } from '@/utils/Colors';
 
 interface Props {
-  article: any;
-  onSave: (article: any) => void;
+  article: RssArticle;
+  onSave: (article: RssArticle) => void;
   variant?: 'featured' | 'compact';
 }
 
