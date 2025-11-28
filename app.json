@@ -41,7 +41,15 @@
         }
       ],
       "expo-secure-store",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "project": "pocket-app",
+          "organization": "syria-x2"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
