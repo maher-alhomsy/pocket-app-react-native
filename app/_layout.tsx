@@ -2,7 +2,7 @@ import { ClerkProvider, useAuth } from '@clerk/clerk-expo';
 import { tokenCache } from '@clerk/clerk-expo/token-cache';
 import { Stack, useNavigationContainerRef } from 'expo-router';
 import { Suspense, useEffect } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Platform } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { useDrizzleStudio } from 'expo-drizzle-studio-plugin';
@@ -63,6 +63,19 @@ const Layout = () => {
           headerShown: false,
           presentation: 'formSheet',
           sheetAllowedDetents: [0.5, 1],
+          sheetGrabberVisible: false,
+          headerShadowVisible: false,
+          contentStyle: { height: '100%' },
+        }}
+      />
+
+      <Stack.Screen
+        name="(modal)/add-url"
+        options={{
+          headerShown: false,
+          presentation: 'formSheet',
+          title: '',
+          sheetAllowedDetents: Platform.OS === 'ios' ? [0.5, 1] : [1],
           sheetGrabberVisible: false,
           headerShadowVisible: false,
           contentStyle: { height: '100%' },

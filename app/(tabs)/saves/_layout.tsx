@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Link, Stack } from 'expo-router';
 
 import { COLORS } from '@/utils/Colors';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,9 +20,11 @@ const SavesLayout = () => {
           headerLargeTitleShadowVisible: false,
 
           headerRight: () => (
-            <TouchableOpacity>
-              <Ionicons name="add" size={24} color={COLORS.textDark} />
-            </TouchableOpacity>
+            <Link href="/(modal)/add-url" asChild>
+              <TouchableOpacity>
+                <Ionicons name="add" size={24} color={COLORS.textDark} />
+              </TouchableOpacity>
+            </Link>
           ),
         }}
       />
