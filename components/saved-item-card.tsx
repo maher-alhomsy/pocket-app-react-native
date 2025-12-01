@@ -35,7 +35,7 @@ export default function SavedItemCard({
 
   return (
     <View style={styles.itemContainer}>
-      <Link href={`/`} asChild>
+      <Link href={`/saves/${item.id}` as '/saves/[id]'} asChild>
         <TouchableOpacity style={styles.itemContent}>
           <View style={styles.itemText}>
             <Text style={styles.itemTitle} numberOfLines={3}>

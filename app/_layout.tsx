@@ -14,6 +14,7 @@ import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 
 import migrations from '@/drizzle/migrations';
+import { COLORS } from '@/utils/Colors';
 import * as Sentry from '@sentry/react-native';
 import { ShareIntentProvider } from 'expo-share-intent';
 
@@ -80,6 +81,15 @@ const Layout = () => {
           sheetGrabberVisible: false,
           headerShadowVisible: false,
           contentStyle: { height: '100%' },
+        }}
+      />
+
+      <Stack.Screen
+        name="saves/[id]"
+        options={{
+          title: '',
+          headerBackTitle: 'Saves',
+          headerTintColor: COLORS.textDark,
         }}
       />
     </Stack>
