@@ -6,9 +6,27 @@ import {
   VectorIcon,
 } from 'expo-router/unstable-native-tabs';
 
+import { useShareIntentContext } from 'expo-share-intent';
+
 import { COLORS } from '@/utils/Colors';
+import { router } from 'expo-router';
+import { useEffect } from 'react';
 
 export default function RootLayout() {
+  const { hasShareIntent, shareIntent, resetShareIntent } =
+    useShareIntentContext();
+
+  useEffect(() => {
+    if (hasShareIntent && shareIntent.type === 'weburl' && shareIntent.webUrl) {
+      console.log('WE HAVE AN INTENT');
+
+      router.push(
+        `/(modal)/add-url?intent=${encodeURIComponent(shareIntent.webUrl)}`
+      );
+      resetShareIntent();
+    }
+  }, [hasShareIntent]);
+
   return (
     <NativeTabs
       tintColor={COLORS.textDark}

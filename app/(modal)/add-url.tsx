@@ -11,7 +11,7 @@ import { useUser } from '@clerk/clerk-expo';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import * as Crypto from 'expo-crypto';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,7 +21,9 @@ import { savedItems } from '@/db/schema';
 import { COLORS } from '@/utils/Colors';
 
 const AddUrl = () => {
-  const [url, setUrl] = useState('');
+  const { intent } = useLocalSearchParams<{ intent: string }>();
+
+  const [url, setUrl] = useState(intent);
   const [isSaved, setIsSaved] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 

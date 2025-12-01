@@ -15,6 +15,7 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 
 import migrations from '@/drizzle/migrations';
 import * as Sentry from '@sentry/react-native';
+import { ShareIntentProvider } from 'expo-share-intent';
 
 const navigationIntegration = Sentry.reactNavigationIntegration({
   enableTimeToInitialDisplay: !isRunningInExpoGo(),
@@ -103,17 +104,19 @@ const RootLayout = () => {
 
   return (
     <ClerkProvider tokenCache={tokenCache}>
-      <KeyboardProvider>
-        <Suspense fallback={<ActivityIndicator />}>
-          <SQLiteProvider
-            useSuspense
-            databaseName={DATABASE_NAME}
-            options={{ enableChangeListener: true }}
-          >
-            <Layout />
-          </SQLiteProvider>
-        </Suspense>
-      </KeyboardProvider>
+      <ShareIntentProvider>
+        <KeyboardProvider>
+          <Suspense fallback={<ActivityIndicator />}>
+            <SQLiteProvider
+              useSuspense
+              databaseName={DATABASE_NAME}
+              options={{ enableChangeListener: true }}
+            >
+              <Layout />
+            </SQLiteProvider>
+          </Suspense>
+        </KeyboardProvider>
+      </ShareIntentProvider>
     </ClerkProvider>
   );
 };
