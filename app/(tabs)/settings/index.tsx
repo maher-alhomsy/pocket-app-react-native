@@ -125,7 +125,7 @@ const Page = () => {
 
           <View style={styles.divider} />
 
-          <Link href="/" asChild>
+          <Link href="/(tabs)/settings/icon" asChild>
             <TouchableOpacity style={styles.listItem}>
               <Text style={styles.itemText}>App Icon</Text>
 

@@ -50,6 +50,35 @@
           "project": "pocket-app",
           "organization": "syria-x2"
         }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Main",
+            "ios": "./assets/images/icon.png",
+            "android": {
+              "foregroundImage": "./assets/images/icon.png",
+              "backgroundColor": "#FFFFFF"
+            }
+          },
+          {
+            "name": "Dark",
+            "ios": "./assets/images/icon-dark.png",
+            "android": {
+              "foregroundImage": "./assets/images/icon-dark.png",
+              "backgroundColor": "#000000"
+            }
+          },
+          {
+            "name": "Mono",
+            "ios": "./assets/images/icon-mono.png",
+            "android": {
+              "foregroundImage": "./assets/images/icon-mono.png",
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ]
       ]
     ],
     "experiments": {

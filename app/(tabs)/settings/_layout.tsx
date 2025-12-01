@@ -18,6 +18,16 @@ const SettingsLayout = () => {
           headerLargeTitleShadowVisible: false,
         }}
       />
+
+      <Stack.Screen
+        name="icon"
+        options={{
+          title: 'Icon',
+          headerLargeTitle: true,
+          headerShadowVisible: false,
+          headerLargeTitleShadowVisible: false,
+        }}
+      />
     </Stack>
   );
 };
